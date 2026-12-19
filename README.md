@@ -4,7 +4,6 @@ A dynamic ASP.NET Core MVC web application for small libraries: members browse a
 Built with **ASP.NET Core MVC (.NET 8), Entity Framework Core, SQL Server and ASP.NET Core Identity**, with book data pulled from the **Open Library public API**.
 
 
-- **Live site:** not deployed. Run it locally (see below); Azure steps are in `docs/DEPLOYMENT.md`
 - **Repository:** https://github.com/Christian-Blake/BookNest
 - **Demo logins (when running locally):** `librarian@booknest.local` or `member@booknest.local`, password `BookNest!2026`
 
@@ -48,10 +47,6 @@ Demo accounts exist only in Development, or when the setting `Seed:DemoData` is 
 
 **Troubleshooting:** if the app closes immediately with "You must install or update .NET", install both the **.NET 8 Runtime** and the **ASP.NET Core 8 Runtime** (x64) from dotnet.microsoft.com/download/dotnet/8.0, then restart Visual Studio. Run `dotnet --list-runtimes` to confirm that `Microsoft.NETCore.App 8.0.x` and `Microsoft.AspNetCore.App 8.0.x` are listed.
 
-## Deploy
-
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step Azure App Service + Azure SQL instructions.
-
 ## Five-minute tour
 1. As a visitor, search "dune", open it, and see **Log in to borrow**.
 2. Log in as the member. Borrow *Dune*, open **My loans**, renew it. Open *Pride and Prejudice* and edit, then delete, the review.
@@ -71,7 +66,6 @@ BookNest/
   Services/      LendingService (business rules, transactions), OpenLibraryService (public API)
   Views/         Razor views and shared partials
   wwwroot/css/   site.css
-docs/            Deployment guide
 ```
 
 ## Design notes
