@@ -1,0 +1,58 @@
+@model List<Loan>
+@{ ViewData["Title"] = "Lending desk"; }
+
+<h1>Lending desk</h1>
+
+<section class="desk-form">
+    <h2>Issue a loan</h2>
+    <form asp-action="Issue" method="post" class="filters">
+        <div class="filter-field grow">
+            <label for="memberEmail">Member's email</label>
+            <input id="memberEmail" name="memberEmail" type="email" class="form-control" required />
+        </div>
+        <div class="filter-field grow">
+            <label for="barcode">Copy barcode</label>
+            <input id="barcode" name="barcode" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-nest">Issue loan</button>
+    </form>
+    <p class="text-muted">Barcodes are shown when you edit a book. Example: <code>9780141439518-1</code>.</p>
+</section>
+
+<h2 class="mt-4">Out on loan</h2>
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table loans">
+            <thead>
+                <tr><th scope="col">Book</th><th scope="col">Barcode</th><th scope="col">Borrower</th><th scope="col">Due</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model)
+                {
+                    <tr>
+                        <td>@(loan.Copy!.Book!.Title)</td>
+                        <td><code>@(loan.Copy!.Barcode)</code></td>
+                        <td>@(loan.User?.DisplayName ?? loan.User?.Email)</td>
+                        <td>
+                            @loan.DueOn.ToString("d MMM yyyy")
+                            @if (loan.IsOverdue)
+                            {
+                                <span class="avail avail-out">@loan.DaysOverdue days late</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="Return" asp-route-id="@loan.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-nest">Record return</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p>Nothing is out on loan.</p>
+}

@@ -1,0 +1,136 @@
+@model BookDetailsViewModel
+@{
+    var book = Model.Book;
+    ViewData["Title"] = book.Title;
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<div class="detail">
+    <div class="detail-cover"><partial name="_Cover" model="book" /></div>
+    <div class="detail-body">
+        <h1>@book.Title</h1>
+        <p class="byline">by @book.Author@(book.PublishedYear.HasValue ? $", {book.PublishedYear}" : "")</p>
+        @if (!string.IsNullOrWhiteSpace(book.Genre))
+        {
+            <p><span class="genre-tag">@book.Genre</span></p>
+        }
+        @if (!string.IsNullOrWhiteSpace(book.Description))
+        {
+            <p>@book.Description</p>
+        }
+        <p class="isbn">ISBN @book.Isbn</p>
+        @if (book.Reviews.Any())
+        {
+            <p><span class="rating">@Model.AverageRating.ToString("0.0") / 5</span> from @book.Reviews.Count review@(book.Reviews.Count == 1 ? "" : "s")</p>
+        }
+
+        <div class="availability">
+            @if (book.AvailableCopies > 0)
+            {
+                <strong>@book.AvailableCopies of @book.Copies.Count copies on the shelf.</strong>
+            }
+            else
+            {
+                <strong>All @book.Copies.Count copies are on loan.</strong>
+            }
+
+            <div class="mt-3">
+                @if (!isLoggedIn)
+                {
+                    <a class="btn btn-nest" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">
+                        Log in to @(book.AvailableCopies > 0 ? "borrow" : "reserve")
+                    </a>
+                }
+                else if (Model.HasActiveLoan)
+                {
+                    <p class="mb-0">You have this book on loan. <a asp-controller="Member" asp-action="Index">See your due date</a>.</p>
+                }
+                else if (book.AvailableCopies > 0)
+                {
+                    if (Model.MyReservation?.IsReady == true)
+                    {
+                        <p>Your reserved copy is ready for you.</p>
+                    }
+                    <form asp-controller="Loans" asp-action="Borrow" method="post">
+                        <input type="hidden" name="bookId" value="@book.Id" />
+                        <button type="submit" class="btn btn-nest">Borrow for @LendingRules.LoanDays days</button>
+                    </form>
+                }
+                else if (Model.MyReservation != null)
+                {
+                    <p class="mb-0">You are in the queue for this book. We will hold the next returned copy for you.</p>
+                }
+                else
+                {
+                    <form asp-controller="Reservations" asp-action="Create" method="post">
+                        <input type="hidden" name="bookId" value="@book.Id" />
+                        <button type="submit" class="btn btn-nest">Reserve this book</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (User.IsInRole(Roles.Librarian))
+        {
+            <div class="admin-bar">
+                <a asp-action="Edit" asp-route-id="@book.Id">Edit book or add copies</a>
+                <a asp-action="Delete" asp-route-id="@book.Id">Delete</a>
+            </div>
+        }
+    </div>
+</div>
+
+<section class="mt-5" id="reviews">
+    <h2>Reviews</h2>
+
+    @if (Model.CanReview)
+    {
+        <form asp-controller="Reviews" asp-action="Save" method="post" class="review-form">
+            <input type="hidden" name="bookId" value="@book.Id" />
+            <h3>@(Model.MyReview == null ? "Rate this book" : "Update your review")</h3>
+            <div class="mb-2">
+                <label for="rating" class="form-label">Rating</label>
+                <select id="rating" name="rating" class="form-select w-auto">
+                    @for (var i = 5; i >= 1; i--)
+                    {
+                        <option value="@i" selected="@(Model.MyReview?.Rating == i)">@i out of 5</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-2">
+                <label for="comment" class="form-label">Comment (optional)</label>
+                <textarea id="comment" name="comment" class="form-control" rows="3" maxlength="1000">@Model.MyReview?.Comment</textarea>
+            </div>
+            <button type="submit" class="btn btn-nest">Save review</button>
+        </form>
+    }
+    else if (isLoggedIn)
+    {
+        <p class="text-muted">You can review this book after you have borrowed it.</p>
+    }
+
+    @if (book.Reviews.Any())
+    {
+        foreach (var review in book.Reviews.OrderByDescending(r => r.CreatedOn))
+        {
+            <article class="review">
+                <strong>@(review.User?.DisplayName ?? "A member")</strong>
+                <span class="rating" aria-label="@review.Rating out of 5">@review.Rating / 5</span>
+                @if (!string.IsNullOrWhiteSpace(review.Comment))
+                {
+                    <p>@review.Comment</p>
+                }
+                @if (Model.MyReview?.Id == review.Id || User.IsInRole(Roles.Librarian))
+                {
+                    <form asp-controller="Reviews" asp-action="Delete" asp-route-id="@review.Id" method="post">
+                        <button type="submit" class="btn btn-sm btn-link text-danger p-0">Delete review</button>
+                    </form>
+                }
+            </article>
+        }
+    }
+    else
+    {
+        <p>No reviews yet.</p>
+    }
+</section>

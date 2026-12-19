@@ -1,0 +1,72 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Your community library"; }
+
+<section class="hero">
+    <div class="hero-copy">
+        <h1>Every shelf in the neighbourhood, in one catalogue.</h1>
+        <p class="lead">
+            BookNest keeps track of who has what, when it is due back, and who is waiting for it,
+            so a community library can run on more than a notebook.
+        </p>
+        <form asp-controller="Books" asp-action="Index" method="get" class="hero-search" role="search">
+            <label for="hero-q" class="visually-hidden">Search by title, author or ISBN</label>
+            <input id="hero-q" name="q" type="search" class="form-control" placeholder="Search by title, author or ISBN" />
+            <button type="submit" class="btn btn-nest">Search</button>
+        </form>
+        <p class="hero-note">
+            Right now: @Model.TitleCount titles in the catalogue, @Model.AvailableCopies copies on the shelf.
+        </p>
+    </div>
+
+    <aside class="slip" aria-label="Example of a BookNest due-date slip">
+        <div class="slip-head">
+            <span class="slip-label">Date due</span>
+            <span class="slip-book">@(Model.Recent.FirstOrDefault()?.Title ?? "Your next book")</span>
+        </div>
+        <div class="slip-lines">
+            <div class="slip-line"><span class="stamp">@Model.DueDate.ToString("d MMM yyyy")</span></div>
+            <div class="slip-line"></div>
+            <div class="slip-line"></div>
+            <div class="slip-line"></div>
+        </div>
+        <p class="slip-foot">Two weeks, renewable once if nobody is waiting.</p>
+    </aside>
+</section>
+
+<section class="mt-5">
+    <div class="section-head">
+        <h2>Recently added</h2>
+        <a asp-controller="Books" asp-action="Index">See the whole catalogue</a>
+    </div>
+    @if (Model.Recent.Any())
+    {
+        <div class="book-grid">
+            @foreach (var book in Model.Recent)
+            {
+                <partial name="_BookCard" model="book" />
+            }
+        </div>
+    }
+    else
+    {
+        <p>The shelves are empty so far. A librarian can add the first book.</p>
+    }
+</section>
+
+<section class="mt-5">
+    <h2>What you can do</h2>
+    <div class="roles">
+        <div class="role">
+            <h3>Without an account</h3>
+            <p>Search the catalogue, check whether a copy is on the shelf, and read what other members thought of it.</p>
+        </div>
+        <div class="role">
+            <h3>As a member</h3>
+            <p>Borrow and reserve books, see every due date on one page, renew once, and leave reviews.</p>
+        </div>
+        <div class="role">
+            <h3>As a librarian</h3>
+            <p>Add books by ISBN with details pulled from Open Library, record returns, manage members and see what is overdue.</p>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,24 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "Profile"; }
+
+<div class="auth-panel">
+    <h1>Your profile</h1>
+    <form asp-action="Profile" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" readonly />
+        </div>
+        <div class="mb-3">
+            <label asp-for="DisplayName" class="form-label"></label>
+            <input asp-for="DisplayName" class="form-control" autocomplete="name" />
+            <span asp-validation-for="DisplayName" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-nest w-100">Save</button>
+    </form>
+    <p class="mt-3"><a asp-action="ChangePassword">Change your password</a></p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

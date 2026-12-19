@@ -1,0 +1,69 @@
+@model Book
+@{
+    ViewData["Title"] = "Add a book";
+    var copies = ViewBag.Copies is int c ? c : 1;
+}
+
+<h1>Add a book</h1>
+<p>Enter the ISBN and look it up on Open Library to fill in the rest, or type everything by hand.</p>
+
+@if (ViewBag.LookupMessage is string msg)
+{
+    <div class="alert @((ViewBag.LookupOk is true) ? "alert-success" : "alert-warning")" role="status">@msg</div>
+}
+
+<form asp-action="Create" method="post" class="form-narrow">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Isbn" class="form-label">ISBN</label>
+        <div class="input-group">
+            <input asp-for="Isbn" class="form-control" inputmode="numeric" autocomplete="off" />
+            <button type="submit" name="submitAction" value="lookup" class="btn btn-outline-nest" formnovalidate>Look up on Open Library</button>
+        </div>
+        <span asp-validation-for="Isbn" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Author" class="form-label"></label>
+        <input asp-for="Author" class="form-control" />
+        <span asp-validation-for="Author" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Genre" class="form-label"></label>
+            <input asp-for="Genre" class="form-control" />
+            <span asp-validation-for="Genre" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="PublishedYear" class="form-label"></label>
+            <input asp-for="PublishedYear" class="form-control" />
+            <span asp-validation-for="PublishedYear" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CoverUrl" class="form-label"></label>
+        <input asp-for="CoverUrl" class="form-control" />
+        <span asp-validation-for="CoverUrl" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-4">
+        <label for="copies" class="form-label">Number of copies</label>
+        <input id="copies" name="copies" type="number" min="1" max="20" value="@copies" class="form-control w-auto" />
+    </div>
+
+    <button type="submit" class="btn btn-nest">Save book</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

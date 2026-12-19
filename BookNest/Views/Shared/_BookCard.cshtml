@@ -1,0 +1,16 @@
+@model Book
+<a class="book-card" asp-controller="Books" asp-action="Details" asp-route-id="@Model.Id">
+    <partial name="_Cover" model="Model" />
+    <div class="book-meta">
+        <h3>@Model.Title</h3>
+        <p>@Model.Author</p>
+        @if (Model.AvailableCopies > 0)
+        {
+            <span class="avail avail-in">@Model.AvailableCopies of @Model.Copies.Count on the shelf</span>
+        }
+        else
+        {
+            <span class="avail avail-out">All copies on loan</span>
+        }
+    </div>
+</a>

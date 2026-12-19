@@ -1,0 +1,117 @@
+@model MemberHomeViewModel
+@{ ViewData["Title"] = "My loans"; }
+
+<h1>My loans</h1>
+
+@if (Model.FeesOwed > 0)
+{
+    <div class="alert alert-warning" role="status">
+        Late fees so far: <strong>$@Model.FeesOwed.ToString("0.00")</strong>. Return overdue books to a librarian to settle them.
+    </div>
+}
+
+<h2>On loan now</h2>
+@if (Model.Current.Any())
+{
+    <div class="table-responsive">
+        <table class="table loans">
+            <thead>
+                <tr><th scope="col">Book</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col">Fee</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model.Current)
+                {
+                    <tr>
+                        <td><a asp-controller="Books" asp-action="Details" asp-route-id="@(loan.Copy!.BookId)">@(loan.Copy!.Book!.Title)</a></td>
+                        <td>@loan.DueOn.ToString("d MMM yyyy")</td>
+                        <td>
+                            @if (loan.IsOverdue)
+                            {
+                                <span class="avail avail-out">Overdue by @loan.DaysOverdue days</span>
+                            }
+                            else
+                            {
+                                <span class="avail avail-in">Due in @((loan.DueOn.Date - DateTime.Today).Days) days</span>
+                            }
+                        </td>
+                        <td>@(loan.LateFee > 0 ? "$" + loan.LateFee.ToString("0.00") : "None")</td>
+                        <td>
+                            @if (loan.Renewed)
+                            {
+                                <span class="text-muted">Renewed</span>
+                            }
+                            else if (!loan.IsOverdue)
+                            {
+                                <form asp-controller="Loans" asp-action="Renew" asp-route-id="@loan.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-nest">Renew</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p>You have nothing on loan. <a asp-controller="Books" asp-action="Index">Browse the catalogue</a> to find something.</p>
+}
+
+<h2 class="mt-5">Reservations</h2>
+@if (Model.Reservations.Any())
+{
+    <div class="table-responsive">
+        <table class="table loans">
+            <thead>
+                <tr><th scope="col">Book</th><th scope="col">Reserved</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reservations)
+                {
+                    <tr>
+                        <td><a asp-controller="Books" asp-action="Details" asp-route-id="@r.BookId">@(r.Book!.Title)</a></td>
+                        <td>@r.ReservedOn.ToLocalTime().ToString("d MMM yyyy")</td>
+                        <td>
+                            @if (r.IsReady)
+                            {
+                                <span class="avail avail-in">Ready: borrow it now</span>
+                            }
+                            else
+                            {
+                                <span class="avail">Waiting for a return</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-controller="Reservations" asp-action="Cancel" asp-route-id="@r.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-nest">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p>No reservations.</p>
+}
+
+<h2 class="mt-5">Recently returned</h2>
+@if (Model.History.Any())
+{
+    <ul class="history">
+        @foreach (var loan in Model.History)
+        {
+            <li>
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@(loan.Copy!.BookId)">@(loan.Copy!.Book!.Title)</a>,
+                returned @(loan.ReturnedOn!.Value.ToString("d MMM yyyy"))
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Nothing returned yet.</p>
+}

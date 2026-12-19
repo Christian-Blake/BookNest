@@ -1,0 +1,44 @@
+@model List<MemberRowViewModel>
+@{ ViewData["Title"] = "Members"; }
+
+<h1>Members</h1>
+
+<div class="table-responsive">
+    <table class="table loans">
+        <thead>
+            <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">On loan</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td>@m.Name@(m.IsSelf ? " (you)" : "")</td>
+                    <td>@m.Email</td>
+                    <td>@(m.IsLibrarian ? "Librarian" : "Member")</td>
+                    <td>@m.ActiveLoans</td>
+                    <td>
+                        @if (m.IsSuspended)
+                        {
+                            <span class="avail avail-out">Suspended</span>
+                        }
+                        else
+                        {
+                            <span class="avail avail-in">Active</span>
+                        }
+                    </td>
+                    <td class="row-actions">
+                        @if (!m.IsSelf)
+                        {
+                            <form asp-action="ToggleSuspend" asp-route-id="@m.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-nest">@(m.IsSuspended ? "Reinstate" : "Suspend")</button>
+                            </form>
+                            <form asp-action="ToggleLibrarian" asp-route-id="@m.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-nest">@(m.IsLibrarian ? "Make member" : "Make librarian")</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,14 @@
+@model Book
+@{
+    // Deterministic spine colour so a book without a cover still looks like itself.
+    var palette = new[] { "#3F6B52", "#17302B", "#8A5A2B", "#3B3FA0", "#7A2E3A" };
+    var spine = palette[Model.Id % palette.Length];
+}
+<div class="cover" style="--spine: @spine">
+    <span class="cover-title">@Model.Title</span>
+    <span class="cover-author">@Model.Author</span>
+    @if (!string.IsNullOrWhiteSpace(Model.CoverUrl))
+    {
+        <img src="@Model.CoverUrl" alt="Cover of @Model.Title" loading="lazy" onerror="this.remove()" />
+    }
+</div>

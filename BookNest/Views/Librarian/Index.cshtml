@@ -1,0 +1,66 @@
+@model LibrarianDashboardViewModel
+@{ ViewData["Title"] = "Librarian dashboard"; }
+
+<h1>Librarian dashboard</h1>
+
+<dl class="stats">
+    <div><dt>Titles</dt><dd>@Model.Titles</dd></div>
+    <div><dt>Copies</dt><dd>@Model.Copies</dd></div>
+    <div><dt>On loan</dt><dd>@Model.ActiveLoans</dd></div>
+    <div><dt>Accounts</dt><dd>@Model.Members</dd></div>
+</dl>
+
+<div class="admin-bar mb-4">
+    <a asp-action="Desk">Lending desk</a>
+    <a asp-action="Members">Manage members</a>
+    <a asp-controller="Books" asp-action="Create">Add a book</a>
+    <a asp-controller="Books" asp-action="ExportCsv">Export catalogue (CSV)</a>
+</div>
+
+<div class="two-col">
+    <section>
+        <h2>Overdue loans</h2>
+        @if (Model.Overdue.Any())
+        {
+            <div class="table-responsive">
+                <table class="table loans">
+                    <thead>
+                        <tr><th scope="col">Book</th><th scope="col">Borrower</th><th scope="col">Days late</th><th scope="col">Fee</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var loan in Model.Overdue)
+                        {
+                            <tr>
+                                <td>@(loan.Copy!.Book!.Title)</td>
+                                <td>@(loan.User?.DisplayName ?? loan.User?.Email)</td>
+                                <td>@loan.DaysOverdue</td>
+                                <td>$@loan.LateFee.ToString("0.00")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p>Nothing is overdue.</p>
+        }
+    </section>
+
+    <section>
+        <h2>Most borrowed</h2>
+        @if (Model.Popular.Any())
+        {
+            <ol class="popular">
+                @foreach (var p in Model.Popular)
+                {
+                    <li><span>@p.Title</span> <strong>@p.Loans loan@(p.Loans == 1 ? "" : "s")</strong></li>
+                }
+            </ol>
+        }
+        else
+        {
+            <p>No loans recorded yet.</p>
+        }
+    </section>
+</div>

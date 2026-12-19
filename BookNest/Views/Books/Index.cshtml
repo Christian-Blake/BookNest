@@ -1,0 +1,53 @@
+@model BookListViewModel
+@{ ViewData["Title"] = "Browse books"; }
+
+<h1>Browse books</h1>
+
+<form method="get" asp-action="Index" class="filters" role="search">
+    <div class="filter-field grow">
+        <label for="q">Title, author or ISBN</label>
+        <input id="q" name="q" value="@Model.Query" class="form-control" type="search" />
+    </div>
+    <div class="filter-field">
+        <label for="genre">Genre</label>
+        <select id="genre" name="genre" class="form-select">
+            <option value="">All genres</option>
+            @foreach (var g in Model.Genres)
+            {
+                <option value="@g" selected="@(g == Model.Genre)">@g</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-nest">Search</button>
+</form>
+
+<p class="results-count" aria-live="polite">@Model.TotalResults book@(Model.TotalResults == 1 ? "" : "s") found</p>
+
+@if (Model.Books.Any())
+{
+    <div class="book-grid">
+        @foreach (var book in Model.Books)
+        {
+            <partial name="_BookCard" model="book" />
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pager" aria-label="Pages">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index" asp-route-q="@Model.Query" asp-route-genre="@Model.Genre" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            <span>Page @Model.Page of @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a asp-action="Index" asp-route-q="@Model.Query" asp-route-genre="@Model.Genre" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+}
+else
+{
+    <p>Nothing matches that search. Try a shorter title or a different genre.</p>
+}
